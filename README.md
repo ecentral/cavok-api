@@ -16,17 +16,22 @@ It is the Cavok counterpart of `fairway/canto-saas-api`, and is consumed by the
 use Fairway\CavokApi\CavokClient;
 use Fairway\CavokApi\CavokClientOptions;
 
+use Fairway\CavokApi\Exception\NotAuthorizedException;
+
 $client = new CavokClient(new CavokClientOptions(
-    apiUrl:   'https://demo.cavok.pro/rest/',
+    apiUrl:   'https://demo2.cavok.pro/rest/',
     username: 'ecentral',
-    password: 'secret',       // md5-hashed automatically before sending
-    languageId: 1,
+    password: 'secret',       // encoded automatically as GET /passwordInfo demands
 ));
 
-if ($client->authorize()) {
-    $metadata = $client->asset()->getOwnMetadata('12345');
-    $flat = $client->asset()->flattenMetadata($metadata);
+try {
+    $client->authorize();
+} catch (NotAuthorizedException $e) {
+    // wrong user name or password, see $e->getCavokErrorCode()
 }
+
+$metadata = $client->asset()->getOwnMetadata('12345');
+$flat = $client->asset()->flattenMetadata($metadata);
 ```
 
 ## Status

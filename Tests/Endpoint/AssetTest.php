@@ -24,6 +24,7 @@ final class AssetTest extends CavokTestCase
 
         $asset = $client->asset()->get('39507');
 
+        self::assertNotNull($asset);
         self::assertSame('39507', $asset['treeID']);
     }
 

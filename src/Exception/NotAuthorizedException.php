@@ -11,7 +11,10 @@ declare(strict_types=1);
 
 namespace Fairway\CavokApi\Exception;
 
-/** Credentials were rejected, the session is missing/expired, or the password method the instance demands cannot be produced. */
+/**
+ * Credentials were rejected, the session is missing/expired, or the password
+ * method the instance demands cannot be produced.
+ */
 final class NotAuthorizedException extends CavokApiException
 {
 }

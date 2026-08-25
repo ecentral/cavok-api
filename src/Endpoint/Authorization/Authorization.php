@@ -16,7 +16,13 @@ use Fairway\CavokApi\Exception\InvalidResponseException;
 use Fairway\CavokApi\Exception\NotAuthorizedException;
 use GuzzleHttp\RequestOptions;
 
-/** Session login. The password encoding is not fixed: GET /passwordInfo reports what the instance expects, so we ask first — hardcoding md5 fails elsewhere as a plain "login incorrect". */
+/**
+ * Session login.
+ *
+ * The password encoding is not fixed: GET /passwordInfo reports what the
+ * instance expects, so we ask first — hardcoding md5 fails elsewhere as a
+ * plain "login incorrect".
+ */
 final class Authorization
 {
     private const PATH = 'session';
@@ -49,8 +55,10 @@ final class Authorization
             $this->client->request('GET', self::PATH_PASSWORD_INFO, [], false)
         );
 
+        $method = $data['passwordMethod'] ?? null;
+
         return $this->passwordInfo = [
-            'passwordMethod' => (string)($data['passwordMethod'] ?? self::METHOD_MD5),
+            'passwordMethod' => is_string($method) && $method !== '' ? $method : self::METHOD_MD5,
             'passwordSalt' => isset($data['passwordSalt']) && is_string($data['passwordSalt'])
                 ? $data['passwordSalt']
                 : null,
@@ -60,19 +68,48 @@ final class Authorization
     /**
      * Encode a password according to the instance's method.
      *
+     * @param string|null $salt base64-encoded salt from GET /passwordInfo; required for CRYPTSHA3
+     *
      * @throws NotAuthorizedException when the method needs support we do not have
+     * @throws InvalidResponseException when CRYPTSHA3 comes without a usable salt
      */
     public function encodePassword(string $password, string $method, ?string $salt = null): string
     {
         return match ($method) {
             self::METHOD_PLAIN => $password,
             self::METHOD_MD5 => md5($password),
-            self::METHOD_SHA3 => $this->keccak256($password . base64_decode((string)$salt, true)),
+            self::METHOD_SHA3 => $this->keccak256($password . $this->decodeSalt($salt)),
             default => throw new NotAuthorizedException(
                 sprintf('Cavok reported unknown password method "%s".', $method),
                 1752581102
             ),
         };
+    }
+
+    /**
+     * Decode the base64 salt. A silently ignored salt would hash the bare
+     * password and turn a broken server answer into a plain "login incorrect".
+     *
+     * @throws InvalidResponseException when the salt is missing or not valid base64
+     */
+    private function decodeSalt(?string $salt): string
+    {
+        if ($salt === null || $salt === '') {
+            throw new InvalidResponseException(
+                'Cavok requires CRYPTSHA3 passwords but reported no password salt.',
+                1752581104
+            );
+        }
+
+        $decoded = base64_decode($salt, true);
+        if ($decoded === false) {
+            throw new InvalidResponseException(
+                sprintf('Cavok reported a password salt that is not valid base64: "%s".', $salt),
+                1752581105
+            );
+        }
+
+        return $decoded;
     }
 
     /**

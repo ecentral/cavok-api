@@ -42,10 +42,8 @@ final class SearchTest extends CavokTestCase
         self::assertSame(0, $result['remaining']);
 
         self::assertSame('POST', $this->request(0)->getMethod());
-        $payload = json_decode((string)$this->request(0)->getBody(), true);
-        self::assertSame(17782, $payload['params']['topDirID']);
-        self::assertIsArray($payload['params']['sortCode']);
-        self::assertSame('SORTFSNAME', $payload['params']['sortCode']['type']);
+        self::assertSame(17782, $this->payload(0, 'params', 'topDirID'));
+        self::assertSame('SORTFSNAME', $this->payload(0, 'params', 'sortCode', 'type'));
 
         self::assertSame('GET', $this->request(1)->getMethod());
         self::assertStringContainsString('page=1', (string)$this->request(1)->getUri());
@@ -99,14 +97,14 @@ final class SearchTest extends CavokTestCase
         self::assertSame(1, $result['remaining']);
 
         self::assertSame('POST', $this->request(0)->getMethod());
-        $payload = json_decode((string)$this->request(0)->getBody(), true);
-        self::assertSame('advanced', $payload['searchBy']);
-        self::assertSame('SEARCHALL', $payload['params']['searchParams'][0]['item']);
-        self::assertSame('CONTAINS', $payload['params']['searchParams'][0]['operator']);
-        self::assertSame('natur', $payload['params']['searchParams'][0]['object']);
+        self::assertSame('advanced', $this->payload(0, 'searchBy'));
+        self::assertSame('SEARCHALL', $this->payload(0, 'params', 'searchParams', 0, 'item'));
+        self::assertSame('CONTAINS', $this->payload(0, 'params', 'searchParams', 0, 'operator'));
+        self::assertSame('natur', $this->payload(0, 'params', 'searchParams', 0, 'object'));
         // The spec's "achStyle" is wrong; the server wants "archStyle".
-        self::assertArrayHasKey('archStyle', $payload['params']);
-        self::assertArrayNotHasKey('achStyle', $payload['params']);
+        $params = $this->payloadArray(0, 'params');
+        self::assertArrayHasKey('archStyle', $params);
+        self::assertArrayNotHasKey('achStyle', $params);
 
         self::assertSame('GET', $this->request(1)->getMethod());
     }

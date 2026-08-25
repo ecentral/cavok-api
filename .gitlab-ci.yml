@@ -22,7 +22,7 @@ php-cs-fixer:
   before_script:
     - COMPOSER_CACHE_DIR=.composer/cache composer install --no-interaction
   script:
-    - composer phpcsfixer
+    - composer phpcsfixer:check
   cache:
     key: composer-cache
     paths:

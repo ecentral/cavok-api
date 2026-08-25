@@ -11,7 +11,10 @@ declare(strict_types=1);
 
 namespace Fairway\CavokApi\Exception;
 
-/** The client was handed unusable options — missing API URL, empty credentials, or a password method this build cannot satisfy. */
+/**
+ * The client was handed unusable options — missing API URL, empty credentials,
+ * or a password method this build cannot satisfy.
+ */
 final class ConfigurationException extends CavokApiException
 {
 }

@@ -68,7 +68,7 @@ final class Search
         $page = max(1, $page);
 
         $counts = $this->establishDirectorySearch($dirId, $recursive, $sort, $ascending, $languageId);
-        $total = (int)($counts['assetCount'] ?? 0);
+        $total = self::toInt($counts['assetCount'] ?? 0);
         if ($total === 0) {
             return ['assets' => [], 'total' => 0, 'remaining' => 0];
         }
@@ -132,11 +132,12 @@ final class Search
 
         $data = $this->client->decode($this->client->request('GET', self::PATH . '?' . $query));
 
+        $assetResult = is_array($data['assetResult'] ?? null) ? $data['assetResult'] : [];
         /** @var array<int, array<mixed>> $assets */
-        $assets = $data['assetResult']['assets'] ?? [];
+        $assets = is_array($assetResult['assets'] ?? null) ? $assetResult['assets'] : [];
         return [
             'assets' => $assets,
-            'remaining' => (int)($data['assetResult']['remainingResults'] ?? 0),
+            'remaining' => self::toInt($assetResult['remainingResults'] ?? 0),
         ];
     }
 
@@ -155,7 +156,7 @@ final class Search
         $languageId ??= $this->client->getOptions()->languageId;
 
         $counts = $this->establishDirectorySearch($dirId, $recursive, self::SORT_NAME, true, $languageId);
-        $total = (int)($counts['assetCount'] ?? 0);
+        $total = self::toInt($counts['assetCount'] ?? 0);
         if ($total === 0) {
             return [];
         }
@@ -200,7 +201,7 @@ final class Search
         $page = max(1, $page);
 
         $counts = $this->establishTextSearch($text, $item, $sort, $ascending, $languageId);
-        $total = (int)($counts['assetCount'] ?? 0);
+        $total = self::toInt($counts['assetCount'] ?? 0);
         if ($total === 0) {
             return ['assets' => [], 'total' => 0, 'remaining' => 0];
         }
@@ -242,5 +243,11 @@ final class Search
         return $this->client->decode(
             $this->client->request('POST', self::PATH, [RequestOptions::JSON => $payload])
         );
+    }
+
+    /** Cavok sends counters sometimes as int, sometimes as numeric string. */
+    private static function toInt(mixed $value): int
+    {
+        return is_numeric($value) ? (int)$value : 0;
     }
 }

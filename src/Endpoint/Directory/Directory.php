@@ -15,7 +15,11 @@ use Fairway\CavokApi\CavokClient;
 use Fairway\CavokApi\Exception\CavokApiException;
 use Fairway\CavokApi\Exception\TransportException;
 
-/** Directory endpoints. Write calls return before the change is visible — Cavok answers 200 and applies asynchronously (~0.1–1.5s); never resolve a created directory by listing its parent right after {@see createSubDirectory()}. */
+/**
+ * Directory endpoints. Write calls return before the change is visible — Cavok
+ * answers 200 and applies asynchronously (~0.1–1.5s); never resolve a created
+ * directory by listing its parent right after {@see createSubDirectory()}.
+ */
 final class Directory
 {
     /** Passing 0 as the parent yields the root directories. */

@@ -21,7 +21,11 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 
-/** Builds a CavokClient on a Guzzle MockHandler so endpoints run against canned JSON without a network call; a session id is set by default to keep the login out of the recorded request list. */
+/**
+ * Builds a CavokClient on a Guzzle MockHandler so endpoints run against canned
+ * JSON without a network call; a session id is set by default to keep the
+ * login out of the recorded request list.
+ */
 abstract class CavokTestCase extends TestCase
 {
     /** @var array<int, array{request: RequestInterface, response: mixed}> */
@@ -71,5 +75,35 @@ abstract class CavokTestCase extends TestCase
     protected function requestCount(): int
     {
         return count($this->history);
+    }
+
+    /**
+     * Decoded JSON body of a recorded request, optionally descending into nested keys.
+     *
+     * @param string|int ...$path keys to descend into; every level on the way must be an array
+     */
+    protected function payload(int $index, string|int ...$path): mixed
+    {
+        $value = json_decode((string)$this->request($index)->getBody(), true);
+        foreach ($path as $key) {
+            self::assertIsArray($value, sprintf('Payload path "%s" is not an array.', implode('.', $path)));
+            self::assertArrayHasKey($key, $value, sprintf('Payload has no key "%s".', implode('.', $path)));
+            $value = $value[$key];
+        }
+
+        return $value;
+    }
+
+    /**
+     * Like {@see payload()}, but asserts that the value reached is an array.
+     *
+     * @return array<mixed>
+     */
+    protected function payloadArray(int $index, string|int ...$path): array
+    {
+        $value = $this->payload($index, ...$path);
+        self::assertIsArray($value);
+
+        return $value;
     }
 }

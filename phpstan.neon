@@ -1,6 +1,6 @@
 parameters:
-  level: 6
+  level: max
   paths:
     - src
-    - tests
+    - Tests
   reportUnmatchedIgnoredErrors: false

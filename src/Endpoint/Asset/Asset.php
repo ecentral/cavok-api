@@ -17,7 +17,11 @@ use Fairway\CavokApi\Exception\NotAuthorizedException;
 use Fairway\CavokApi\Exception\TransportException;
 use Psr\Http\Message\ResponseInterface;
 
-/** Asset endpoints. Mutations (move/rename/delete) run through Cavok *actions*, not REST verbs; only {@see getActions()} knows which exist per user and asset. */
+/**
+ * Asset endpoints. Mutations (move/rename/delete) run through Cavok *actions*,
+ * not REST verbs; only {@see getActions()} knows which exist per user and
+ * asset.
+ */
 final class Asset
 {
     public function __construct(private readonly CavokClient $client)

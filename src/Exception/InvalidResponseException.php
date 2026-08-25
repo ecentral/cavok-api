@@ -11,7 +11,10 @@ declare(strict_types=1);
 
 namespace Fairway\CavokApi\Exception;
 
-/** A response arrived but could not be understood — malformed JSON, or a payload that does not match what the endpoint promises. */
+/**
+ * A response arrived but could not be understood — malformed JSON, or a
+ * payload that does not match what the endpoint promises.
+ */
 final class InvalidResponseException extends CavokApiException
 {
 }

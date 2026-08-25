@@ -23,6 +23,7 @@ final class DirectoryTest extends CavokTestCase
 
         $dir = $client->directory()->get('17782');
 
+        self::assertNotNull($dir);
         self::assertSame('eCentral', $dir['name']);
         self::assertStringContainsString('dir/17782', (string)$this->request()->getUri());
     }
