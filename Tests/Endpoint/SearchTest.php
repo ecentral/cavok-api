@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Fairway\CavokApi\Tests\Endpoint;
 
+use Fairway\CavokApi\Endpoint\Search\Search;
 use Fairway\CavokApi\Tests\CavokTestCase;
 
 final class SearchTest extends CavokTestCase
@@ -90,7 +91,7 @@ final class SearchTest extends CavokTestCase
             ]]),
         ]);
 
-        $result = $client->search()->byText('natur', pageSize: 2, item: \Fairway\CavokApi\Endpoint\Search\Search::ITEM_ALL);
+        $result = $client->search()->byText('natur', pageSize: 2, item: Search::ITEM_ALL);
 
         self::assertSame(3, $result['total']);
         self::assertCount(2, $result['assets']);

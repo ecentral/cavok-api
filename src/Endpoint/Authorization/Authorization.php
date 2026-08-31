@@ -15,6 +15,8 @@ use Fairway\CavokApi\CavokClient;
 use Fairway\CavokApi\Exception\InvalidResponseException;
 use Fairway\CavokApi\Exception\NotAuthorizedException;
 use GuzzleHttp\RequestOptions;
+use kornrunner\Keccak;
+use Throwable;
 
 /**
  * Session login.
@@ -159,7 +161,7 @@ final class Authorization
     {
         try {
             $this->client->request('DELETE', self::PATH);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // The session expires on its own; a failed logout changes nothing.
         }
         $this->client->setSessionId(null);
@@ -172,8 +174,9 @@ final class Authorization
      */
     private function keccak256(string $data): string
     {
-        if (class_exists(\kornrunner\Keccak::class)) {
-            return \kornrunner\Keccak::hash($data, 256);
+        if (class_exists(Keccak::class)) {
+            $hash = Keccak::hash($data, 256);
+            return is_string($hash) ? $hash : '';
         }
 
         throw new NotAuthorizedException(

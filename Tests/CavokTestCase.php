@@ -20,6 +20,8 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Throwable;
+use UnexpectedValueException;
 
 /**
  * Builds a CavokClient on a Guzzle MockHandler so endpoints run against canned
@@ -28,17 +30,19 @@ use Psr\Http\Message\RequestInterface;
  */
 abstract class CavokTestCase extends TestCase
 {
-    /** @var array<int, array{request: RequestInterface, response: mixed}> */
+    /** @var array<int, array<string, mixed>> */
     protected array $history = [];
 
     /**
-     * @param array<int, Response|\Throwable> $responses
+     * @param array<int, Response|Throwable> $responses
      */
     protected function client(array $responses, bool $authorized = true, bool $hashPassword = true): CavokClient
     {
         $this->history = [];
 
         $stack = HandlerStack::create(new MockHandler($responses));
+        // PHPStan sees Guzzle's by-reference container type as broader than the array it actually writes here.
+        // @phpstan-ignore-next-line assign.propertyType
         $stack->push(Middleware::history($this->history));
 
         $client = new CavokClient(
@@ -69,7 +73,12 @@ abstract class CavokTestCase extends TestCase
 
     protected function request(int $index = 0): RequestInterface
     {
-        return $this->history[$index]['request'];
+        $request = $this->history[$index]['request'] ?? null;
+        if (!$request instanceof RequestInterface) {
+            throw new UnexpectedValueException('Recorded Guzzle history entry does not contain a request.');
+        }
+
+        return $request;
     }
 
     protected function requestCount(): int

@@ -13,6 +13,12 @@
   ],
   "authors": [
     {
+      "name": "eCentral GmbH",
+      "role": "Project Owner",
+      "email": "support@ecentral.de",
+      "homepage": "https://www.ecentral.de"
+    },
+    {
       "name": "Mohamad Omeirat",
       "role": "Developer",
       "email": "m.omeirat@ecentral.de"
@@ -26,9 +32,11 @@
     "psr/log": "^3.0"
   },
   "require-dev": {
-    "friendsofphp/php-cs-fixer": "^3.0",
-    "phpstan/phpstan": "^1.10",
-    "phpunit/phpunit": "^10.5"
+    "friendsofphp/php-cs-fixer": "^3.95",
+    "phpstan/phpstan": "^2.2",
+    "phpunit/phpunit": "^10.5",
+    "rector/rector": "^2.5",
+    "typo3/coding-standards": "^0.9"
   },
   "suggest": {
     "kornrunner/keccak": "Required for instances configured with CRYPTSHA3 password transmission."
@@ -44,9 +52,11 @@
     }
   },
   "scripts": {
-    "phpcsfixer:check": "php-cs-fixer fix --config=.php-cs-fixer.dist.php -v --dry-run --using-cache=no --diff",
-    "phpcsfixer:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php -v --using-cache=no --diff",
-    "phpstan": "phpstan analyse -c phpstan.neon",
+    "cs:check": "php-cs-fixer fix --dry-run --diff --using-cache=no --config=.php-cs-fixer.dist.php",
+    "cs:fix": "php-cs-fixer fix --diff --using-cache=no --config=.php-cs-fixer.dist.php",
+    "analyze:php": "phpstan analyse --ansi --no-progress --memory-limit=768M -c phpstan.neon",
+    "rector:check": "rector process --dry-run --no-progress-bar --memory-limit=768M",
+    "rector:fix": "rector process --no-progress-bar --memory-limit=768M",
     "test": "phpunit --configuration phpunit.xml"
   }
 }

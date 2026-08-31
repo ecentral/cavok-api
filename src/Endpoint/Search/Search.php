@@ -21,7 +21,7 @@ use GuzzleHttp\RequestOptions;
  *
  * Spec is wrong here, all verified live: directory is `topDirID` (not `dirID`); `sortCode` is an object, not an enum string; `page` is 1-based despite a component default of 0.
  */
-final class Search
+final readonly class Search
 {
     private const PATH = 'search';
 
@@ -41,7 +41,7 @@ final class Search
     public const ITEM_ALL = 'SEARCHALL';
     public const ITEM_PATH = 'SEARCHFSPATH';
 
-    public function __construct(private readonly CavokClient $client)
+    public function __construct(private CavokClient $client)
     {
     }
 
@@ -103,9 +103,12 @@ final class Search
             ],
         ];
 
-        return $this->client->decode(
+        $counts = $this->client->decode(
             $this->client->request('POST', self::PATH, [RequestOptions::JSON => $payload])
         );
+
+        /** @var array<string, mixed> $counts */
+        return $counts;
     }
 
     /**
@@ -240,9 +243,12 @@ final class Search
             ],
         ];
 
-        return $this->client->decode(
+        $counts = $this->client->decode(
             $this->client->request('POST', self::PATH, [RequestOptions::JSON => $payload])
         );
+
+        /** @var array<string, mixed> $counts */
+        return $counts;
     }
 
     /** Cavok sends counters sometimes as int, sometimes as numeric string. */

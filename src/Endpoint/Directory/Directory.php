@@ -20,12 +20,12 @@ use Fairway\CavokApi\Exception\TransportException;
  * answers 200 and applies asynchronously (~0.1–1.5s); never resolve a created
  * directory by listing its parent right after {@see createSubDirectory()}.
  */
-final class Directory
+final readonly class Directory
 {
     /** Passing 0 as the parent yields the root directories. */
     public const ROOT_ID = 0;
 
-    public function __construct(private readonly CavokClient $client)
+    public function __construct(private CavokClient $client)
     {
     }
 
