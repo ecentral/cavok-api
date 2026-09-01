@@ -15,6 +15,7 @@ use Fairway\CavokApi\Endpoint\Authorization\Authorization;
 use Fairway\CavokApi\Exception\InvalidResponseException;
 use Fairway\CavokApi\Exception\NotAuthorizedException;
 use Fairway\CavokApi\Tests\CavokTestCase;
+use kornrunner\Keccak;
 
 final class AuthorizationTest extends CavokTestCase
 {
@@ -62,7 +63,7 @@ final class AuthorizationTest extends CavokTestCase
 
     public function testSha3WithoutKeccakIsRejected(): void
     {
-        if (class_exists(\kornrunner\Keccak::class)) {
+        if (class_exists(Keccak::class)) {
             self::markTestSkipped('kornrunner/keccak is installed, so CRYPTSHA3 is supported.');
         }
 
@@ -90,14 +91,14 @@ final class AuthorizationTest extends CavokTestCase
 
     public function testSha3WithKeccakHashesPasswordAndSalt(): void
     {
-        if (!class_exists(\kornrunner\Keccak::class)) {
+        if (!class_exists(Keccak::class)) {
             self::markTestSkipped('kornrunner/keccak is not installed.');
         }
 
         $auth = $this->client([], authorized: false)->authorization();
 
         self::assertSame(
-            \kornrunner\Keccak::hash('secretsalt', 256),
+            Keccak::hash('secretsalt', 256),
             $auth->encodePassword('secret', Authorization::METHOD_SHA3, base64_encode('salt'))
         );
     }

@@ -14,8 +14,11 @@ namespace Fairway\CavokApi\Tests;
 use Fairway\CavokApi\Exception\InvalidResponseException;
 use Fairway\CavokApi\Exception\NotAuthorizedException;
 use Fairway\CavokApi\Exception\TransportException;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Psr\Log\AbstractLogger;
+use Stringable;
 
 final class CavokClientTest extends CavokTestCase
 {
@@ -87,7 +90,7 @@ final class CavokClientTest extends CavokTestCase
     public function testNetworkFailureBecomesTransport(): void
     {
         $client = $this->client([
-            new \GuzzleHttp\Exception\ConnectException('Connection refused', new Request('GET', 'dir/0')),
+            new ConnectException('Connection refused', new Request('GET', 'dir/0')),
         ]);
 
         $this->expectException(TransportException::class);
@@ -196,7 +199,7 @@ final class CavokClientTest extends CavokTestCase
     public function testAuthorizeKeepsTransportFailuresAsTransport(): void
     {
         $client = $this->client([
-            new \GuzzleHttp\Exception\ConnectException('Connection refused', new Request('POST', 'session')),
+            new ConnectException('Connection refused', new Request('POST', 'session')),
         ], authorized: false, hashPassword: false);
 
         $this->expectException(TransportException::class);
@@ -205,11 +208,11 @@ final class CavokClientTest extends CavokTestCase
 
     public function testAuthorizeLogsARejectedLogin(): void
     {
-        $logger = new class () extends \Psr\Log\AbstractLogger {
+        $logger = new class () extends AbstractLogger {
             /** @var array<int, array{level: string, message: string}> */
             public array $records = [];
 
-            public function log($level, \Stringable|string $message, array $context = []): void
+            public function log($level, Stringable|string $message, array $context = []): void
             {
                 $this->records[] = ['level' => is_scalar($level) ? (string)$level : '', 'message' => (string)$message];
             }

@@ -15,16 +15,18 @@ use Fairway\CavokApi\CavokClient;
 use Fairway\CavokApi\Exception\CavokApiException;
 use Fairway\CavokApi\Exception\NotAuthorizedException;
 use Fairway\CavokApi\Exception\TransportException;
+use GuzzleHttp\Exception\GuzzleException;
 use Psr\Http\Message\ResponseInterface;
+use Stringable;
 
 /**
  * Asset endpoints. Mutations (move/rename/delete) run through Cavok *actions*,
  * not REST verbs; only {@see getActions()} knows which exist per user and
  * asset.
  */
-final class Asset
+final readonly class Asset
 {
-    public function __construct(private readonly CavokClient $client)
+    public function __construct(private CavokClient $client)
     {
     }
 
@@ -97,19 +99,19 @@ final class Asset
     public function flattenMetadata(array $metadata): array
     {
         $result = [];
-        foreach (($metadata['metaData'] ?? []) as $entry) {
+        foreach ((array)($metadata['metaData'] ?? []) as $entry) {
             if (!is_array($entry) || !isset($entry['metaID'])) {
                 continue;
             }
             $values = [];
-            foreach (($entry['metaValue'] ?? []) as $value) {
-                $decoded = base64_decode((string)$value, true);
+            foreach ((array)($entry['metaValue'] ?? []) as $value) {
+                $decoded = base64_decode(self::toString($value), true);
                 if ($decoded !== false && $decoded !== '') {
                     $values[] = $decoded;
                 }
             }
             if ($values !== []) {
-                $result[(string)$entry['metaID']] = implode(',', $values);
+                $result[self::toString($entry['metaID'])] = implode(',', $values);
             }
         }
         return $result;
@@ -135,9 +137,9 @@ final class Asset
                 continue;
             }
             $actions[] = [
-                'actionID' => (string)$entry['actionID'],
-                'name' => (string)($entry['name'] ?? ''),
-                'url' => (string)$entry['url'],
+                'actionID' => self::toString($entry['actionID']),
+                'name' => self::toString($entry['name'] ?? ''),
+                'url' => self::toString($entry['url']),
             ];
         }
         return $actions;
@@ -205,7 +207,7 @@ final class Asset
                 'http_errors' => false,
                 'allow_redirects' => true,
             ]);
-        } catch (\GuzzleHttp\Exception\GuzzleException $e) {
+        } catch (GuzzleException $e) {
             throw new TransportException(
                 sprintf('Cavok action %s on asset %s failed: %s', $id, $assetId, $e->getMessage()),
                 1752581201,
@@ -259,5 +261,17 @@ final class Asset
     public function delete(string $assetId): void
     {
         $this->executeAction($assetId, CavokAction::DeleteFile, [], 'typo3-fal');
+    }
+
+    private static function toString(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+        if (is_scalar($value) || $value instanceof Stringable) {
+            return (string)$value;
+        }
+
+        return '';
     }
 }

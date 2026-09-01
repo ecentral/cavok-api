@@ -11,12 +11,14 @@ declare(strict_types=1);
 
 namespace Fairway\CavokApi\Exception;
 
+use RuntimeException;
+
 /**
  * Base class for every exception this library throws, so callers can catch the whole surface.
  *
  * Cavok reports business errors as HTTP 500 with an envelope like `{"error":"SOAP-ENV:Server: 1001: \"Login incorrect.\""}`; the numeric code is the only stable thing to branch on ({@see getCavokErrorCode()}).
  */
-abstract class CavokApiException extends \RuntimeException
+abstract class CavokApiException extends RuntimeException
 {
     /** Wrong username or password. */
     public const CAVOK_LOGIN_INCORRECT = 1001;

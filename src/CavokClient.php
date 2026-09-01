@@ -21,6 +21,8 @@ use Fairway\CavokApi\Exception\NotAuthorizedException;
 use Fairway\CavokApi\Exception\TransportException;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\GuzzleException;
+use JsonException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
@@ -174,7 +176,7 @@ class CavokClient implements LoggerAwareInterface
 
         try {
             $response = $this->httpClient->request($method, ltrim($path, '/'), $options);
-        } catch (\GuzzleHttp\Exception\GuzzleException $e) {
+        } catch (GuzzleException $e) {
             $this->logger?->error(sprintf('Cavok request %s %s failed: %s', $method, $path, $e->getMessage()));
             throw new TransportException(
                 sprintf('Cavok request "%s %s" failed: %s', $method, $path, $e->getMessage()),
@@ -224,7 +226,7 @@ class CavokClient implements LoggerAwareInterface
         $body = (string)$response->getBody();
         try {
             $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
+        } catch (JsonException $e) {
             throw new InvalidResponseException(
                 'Cavok returned invalid JSON: ' . $e->getMessage() . ' — body: ' . $this->summarize($body),
                 1752581002,

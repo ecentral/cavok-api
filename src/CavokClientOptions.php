@@ -16,7 +16,7 @@ use Fairway\CavokApi\Exception\ConfigurationException;
 /**
  * Connection settings for a Cavok instance.
  */
-final class CavokClientOptions
+final readonly class CavokClientOptions
 {
     /** Cavok language id used for metadata when the caller does not pass one; 1 is the default language of every instance. */
     public const DEFAULT_LANGUAGE_ID = 1;
@@ -25,13 +25,13 @@ final class CavokClientOptions
     public const DEFAULT_TIMEOUT = 30.0;
 
     public function __construct(
-        public readonly string $apiUrl,
-        public readonly string $username,
-        public readonly string $password,
-        public readonly int $languageId = self::DEFAULT_LANGUAGE_ID,
+        public string $apiUrl,
+        public string $username,
+        public string $password,
+        public int $languageId = self::DEFAULT_LANGUAGE_ID,
         /** Whether to encode the password per GET /passwordInfo. False means "already encoded". */
-        public readonly bool $hashPassword = true,
-        public readonly float $timeout = self::DEFAULT_TIMEOUT,
+        public bool $hashPassword = true,
+        public float $timeout = self::DEFAULT_TIMEOUT,
     ) {
         if (trim($apiUrl) === '') {
             throw new ConfigurationException('Cavok API URL must not be empty.', 1752582000);
