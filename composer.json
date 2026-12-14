@@ -42,6 +42,11 @@
       "Fairway\\CavokApi\\": "src"
     }
   },
+  "extra": {
+    "branch-alias": {
+      "dev-main": "1.0.x-dev"
+    }
+  },
   "autoload-dev": {
     "psr-4": {
       "Fairway\\CavokApi\\Tests\\": "Tests"
