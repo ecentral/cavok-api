@@ -9,7 +9,8 @@
     "DAM",
     "Peak-14",
     "API",
-    "REST"
+    "REST",
+    "Fairway"
   ],
   "authors": [
     {
@@ -17,11 +18,6 @@
       "role": "Project Owner",
       "email": "support@ecentral.de",
       "homepage": "https://www.ecentral.de"
-    },
-    {
-      "name": "Mohamad Omeirat",
-      "role": "Developer",
-      "email": "m.omeirat@ecentral.de"
     }
   ],
   "require": {
